@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Job Agent - Application & Resume Dashboard</title>
+    <meta name="description" content="AI Job Application Agent: Automated resume customization, bulk email outreach, and recruiter response tracking dashboard.">
+    <!-- Import Outfit, Source Code Pro, and Minecraft fonts from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Source+Code+Pro:wght@400;500;700&family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Import Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #07050f 0%, #0d0a1b 50%, #040308 100%);
+            --glass-bg: rgba(255, 255, 255, 0.025);
+            --glass-bg-hover: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --glass-border-focus: rgba(139, 92, 246, 0.35);
+            
+            --primary: #8b5cf6;
+            --primary-rgb: 139, 92, 246;
+            --secondary: #ec4899;
+            --secondary-rgb: 236, 72, 153;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            
+            /* Design tokens mapped to user styling requirements */
+            --font-sans: 'Outfit', sans-serif;
+            --color-text-primary: var(--text-main);
+            --color-text-secondary: var(--text-muted);
+            --color-text-tertiary: rgba(255, 255, 255, 0.35);
+            --color-background-primary: #07050f;
+            --color-background-secondary: var(--glass-bg);
+            --color-border-secondary: var(--glass-border);
+            --color-border-tertiary: rgba(255, 255, 255, 0.04);
+            --border-radius-md: 16px;
+            
+            --color-text-success: var(--success);
+            --color-text-warning: var(--warning);
+            --color-text-info: #3b82f6;
+            --color-background-info: rgba(59, 130, 246, 0.08);
+            --color-background-success: rgba(16, 185, 129, 0.08);
+            --color-background-warning: rgba(245, 158, 11, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-gradient);
+            color: var(--color-text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Ambient floating background blobs */
+        .glowing-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        @keyframes float-blob {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.08); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        .blob-1 {
+            top: -10%;
+            left: -10%;
+            width: 45vw;
+            height: 45vw;
+            background: radial-gradient(circle, var(--primary) 0%, rgba(139, 92, 246, 0) 70%);
+            animation: float-blob 20s infinite ease-in-out;
+        }
+
+        .blob-2 {
+            bottom: -15%;
+            right: -15%;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, var(--secondary) 0%, rgba(236, 72, 153, 0) 70%);
+            animation: float-blob 25s infinite ease-in-out alternate;
+        }
+
+        /* Glassmorphism card default styles */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-md);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo-section h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #c084fc 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-section p {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* Glowing status badges */
+        .auth-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.18);
+            color: var(--success);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .auth-badge.disconnected {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.18);
+            color: var(--danger);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 8px currentColor;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* Responsive Grid & Stats Card */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 992px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--color-background-secondary);
+            border: 1px solid var(--color-border-secondary);
+            border-radius: var(--border-radius-md);
+            padding: 16px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .card .label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card .label i {
+            font-size: 13px;
+            margin-right: 4px;
+        }
+
+        .card .val {
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--color-text-primary);
+        }
+
+        .card .val.green { color: var(--color-text-success); }
+        .card .val.amber { color: var(--color-text-warning); }
+        .card .val.blue { color: var(--color-text-info); }
+
+        /* Progress wrap styling */
+        .progress-wrap {
+            margin-bottom: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .progress-bg {
+            background: var(--color-background-secondary);
+            border-radius: 4px;
+            height: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .progress-fill {
+            height: 10px;
+            border-radius: 4px;
+            background: var(--color-text-info);
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.15);
+        }
+
+        /* Dashboard Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Button styling */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(139, 92, 246, 0.4);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            color: var(--color-text-primary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* Tab Layout */
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--color-text-secondary);
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .tab-btn.active {
+            color: var(--color-text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--color-text-primary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Form styling */
+        .form-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .form-control {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--color-text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+            background: rgba(0, 0, 0, 0.35);
+            outline: none;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Live Console Logger */
+        .console-panel {
+            background: rgba(5, 3, 10, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .console-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 8px;
+        }
+
+        .console-title {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #c084fc;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .console-output {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.85rem;
+            height: 200px;
+            overflow-y: auto;
+            color: #d8b4fe;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            white-space: pre-wrap;
+            padding-right: 8px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+        }
+
+        .console-output::-webkit-scrollbar {
+            width: 6px;
+        }
+        .console-output::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        /* Tables & Filtering Row */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        th {
+            text-align: left;
+            padding: 8px 12px;
+            font-weight: 500;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            border-bottom: 0.5px solid var(--color-border-tertiary);
+        }
+
+        td {
+            padding: 9px 12px;
+            border-bottom: 0.5px solid var(--color-border-tertiary);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.008);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Filtering row */
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-row button {
+            padding: 4px 14px;
+            font-size: 12px;
+            border-radius: 20px;
+            border: 0.5px solid var(--color-border-secondary);
+            background: transparent;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .filter-row button:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            color: var(--color-text-primary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .filter-row button.active {
+            background: var(--color-text-primary);
+            color: var(--color-background-primary);
+            border-color: var(--color-text-primary);
+        }
+
+        .search {
+            flex: 1;
+            max-width: 220px;
+            padding: 5px 10px;
+            font-size: 13px;
+            border-radius: var(--border-radius-md);
+            border: 0.5px solid var(--color-border-secondary);
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--color-text-primary);
+            font-family: inherit;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        /* Status Badge */
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .badge.sent {
+            background: var(--color-background-info);
+            color: var(--color-text-info);
+            border-color: rgba(59, 130, 246, 0.18);
+        }
+
+        .badge.replied {
+            background: var(--color-background-success);
+            color: var(--color-text-success);
+            border-color: rgba(16, 185, 129, 0.18);
+        }
+
+        .badge.pending {
+            background: var(--color-background-warning);
+            color: var(--color-text-warning);
+            border-color: rgba(245, 158, 11, 0.18);
+        }
+
+        /* Company type distribution chart */
+        .bar-row {
+            margin-bottom: 16px;
+        }
+
+        .bar-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .bar-bg {
+            background: var(--color-background-secondary);
+            border-radius: 4px;
+            height: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .bar-fill {
+            height: 8px;
+            border-radius: 4px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            margin-top: 20px;
+        }
+
+        /* Modal styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(4, 3, 10, 0.6);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #0b0914;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            padding: 24px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
+            position: relative;
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--color-text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--color-text-primary);
+        }
+
+        .modal-body {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #d1d5db;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 16px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            scrollbar-width: thin;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: rgba(11, 9, 20, 0.9);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 12px 20px;
+            color: var(--color-text-primary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Queue List */
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 480px;
+            overflow-y: auto;
+            padding-right: 4px;
+            scrollbar-width: thin;
+        }
+
+        .queue-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .queue-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+        }
+
+        .queue-item {
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            padding: 12px 14px 12px 38px; /* Space for the top-left cross button */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .queue-remove-btn {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background: transparent;
+            border: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            width: 36px;
+            height: 36px;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .queue-remove-btn:hover {
+            color: var(--danger);
+            transform: scale(1.2);
+        }
+
+        .queue-item:hover {
+            border-color: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.015);
+            transform: translateX(2px);
+        }
+
+        .queue-info h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .queue-info p {
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Minecraft Terminal Box styling */
+        .mc-terminal-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            width: 440px;
+            height: 350px;
+            background: #2e2e2e;
+            border: 4px solid #3c3c3c;
+            box-shadow: inset -4px -4px #1b1b1b, inset 4px 4px #555555, 0 10px 30px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            font-family: 'VT323', monospace;
+            image-rendering: pixelated;
+        }
+
+        .mc-terminal-container.minimized {
+            height: 40px;
+            width: 240px;
+        }
+
+        .mc-terminal-container.maximized {
+            width: 750px;
+            height: 520px;
+        }
+
+        .mc-terminal-header {
+            background: #4c4c4c;
+            border-bottom: 4px solid #2e2e2e;
+            padding: 4px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            height: 32px;
+        }
+
+        .mc-terminal-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            color: #ffffff;
+            text-shadow: 2px 2px #000000;
+            letter-spacing: 0.5px;
+        }
+
+        .mc-terminal-actions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* Minecraft style buttons */
+        .mc-btn {
+            background: #c6c6c6;
+            border: 2px solid #555555;
+            box-shadow: inset -2px -2px #868686, inset 2px 2px #ffffff;
+            color: #3c3c3c;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            padding: 3px 6px;
+            cursor: pointer;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: none;
+            image-rendering: pixelated;
+        }
+
+        .mc-btn:hover {
+            background: #dcdcdc;
+            color: #000000;
+        }
+
+        .mc-btn:active {
+            box-shadow: inset 2px 2px #868686, inset -2px -2px #ffffff;
+            padding: 4px 5px 2px 7px;
+        }
+
+        .mc-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+            border-color: #777777;
+        }
+
+        .mc-terminal-body {
+            flex: 1;
+            background: #0f0d0d;
+            border: 4px solid #1b1b1b;
+            margin: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: calc(100% - 44px);
+        }
+
+        .mc-console-output {
+            flex: 1;
+            overflow-y: auto;
+            color: #55ff55; /* Minecraft green text */
+            font-size: 19px;
+            line-height: 1.35;
+            text-shadow: 2px 2px #000000;
+            white-space: pre-wrap;
+            scrollbar-width: thin;
+            scrollbar-color: #555555 #1b1b1b;
+        }
+
+        .mc-console-output::-webkit-scrollbar {
+            width: 8px;
+        }
+        .mc-console-output::-webkit-scrollbar-thumb {
+            background: #555555;
+            border: 2px solid #1b1b1b;
+        }
+        .mc-console-output::-webkit-scrollbar-track {
+            background: #1b1b1b;
+        }
+
+        .mc-terminal-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding: 4px 4px 0 4px;
+            border-top: 2px solid #1b1b1b;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin {
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient glowing backgrounds -->
+    <div class="glowing-blob blob-1"></div>
+    <div class="glowing-blob blob-2"></div>
+
+    <div class="container">
+        <!-- Main Dashboard Header -->
+        <header>
+            <div class="logo-section">
+                <h1>Application tracker</h1>
+                <p>Summer internship 2025 — AI & Robotics</p>
+            </div>
+            <div class="header-actions">
+                <!-- Toggle Terminal Widget -->
+                <button onclick="toggleTerminalVisibility()" class="btn btn-secondary" style="border-radius: 20px; font-size: 0.8rem; padding: 6px 14px;">
+                    <i class="ti ti-terminal" style="font-size: 14px; vertical-align: -2px; margin-right: 4px;" aria-hidden="true"></i>Terminal
+                </button>
+                <!-- AI Tips Trigger (IDE Interop) -->
+                <button onclick="sendPrompt('How can I improve my reply rate for internship applications?')" class="btn btn-secondary" style="border-radius: 20px; font-size: 0.8rem; padding: 6px 14px;">
+                    <i class="ti ti-bulb" style="font-size: 14px; vertical-align: -2px; margin-right: 4px;" aria-hidden="true"></i>Get tips ↗
+                </button>
+                <div id="authStatus" class="auth-badge">
+                    <span class="pulse-dot"></span>
+                    <span id="authText">Checking Auth...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats 4-column Responsive Grid -->
+        <div class="grid">
+            <div class="card">
+                <div class="label">
+                    <i class="ti ti-send" aria-hidden="true"></i>Total sent
+                </div>
+                <div class="val blue" id="total-sent">0</div>
+            </div>
+            <div class="card">
+                <div class="label">
+                    <i class="ti ti-mail-opened" aria-hidden="true"></i>Replies received
+                </div>
+                <div class="val green" id="total-replies">0</div>
+            </div>
+            <div class="card">
+                <div class="label">
+                    <i class="ti ti-clock" aria-hidden="true"></i>Awaiting reply
+                </div>
+                <div class="val amber" id="total-pending">0</div>
+            </div>
+            <div class="card">
+                <div class="label">
+                    <i class="ti ti-chart-bar" aria-hidden="true"></i>Reply rate
+                </div>
+                <div class="val" id="reply-rate">0%</div>
+            </div>
+        </div>
+
+        <!-- Daily Quota Progress Bar -->
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>Daily progress</span>
+                <span id="daily-prog-label">0 / 100 sent today</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill" id="daily-bar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Two Column Main Body -->
+        <div class="dashboard-grid">
+            
+            <!-- Left Column: Pipeline controls, live output logs, historical entries -->
+            <div class="left-column">
+                
+                <!-- Main Application History Table -->
+                <div class="glass-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+                        <h3 class="section-title" style="margin-bottom: 0;">Application Pipeline History</h3>
+                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="loadApplications()">
+                            Refresh History
+                        </button>
+                    </div>
+                    
+                    <!-- Client-side filter actions and text searching -->
+                    <div class="filter-row">
+                        <button class="active" onclick="setFilter('all', this)">All</button>
+                        <button onclick="setFilter('Sent', this)">Sent</button>
+                        <button onclick="setFilter('Replied', this)">Replied</button>
+                        <button onclick="setFilter('Pending', this)">Pending</button>
+                        <input class="search" type="text" placeholder="Search company or role..." oninput="setSearch(this.value)">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Role</th>
+                                    <th>Sent at</th>
+                                    <th>Status</th>
+                                    <th>Reply</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: var(--color-text-secondary); padding: 40px 0;">
+                                        Loading applications history...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Queue Input form, System Configuration -->
+            <div class="right-column">
+                
+                <!-- Multi-Tab Interaction (Queue vs Config Settings) -->
+                <div class="glass-card">
+                    <div class="tab-nav">
+                        <button class="tab-btn active" onclick="switchTab('queueTab')">Queue Manager</button>
+                        <button class="tab-btn" onclick="switchTab('settingsTab')">System Config</button>
+                    </div>
+
+                    <!-- Queue Tab: Add job and see list -->
+                    <div id="queueTab" class="tab-content active">
+                        <form id="jobForm" onsubmit="addJob(event)" style="margin-bottom: 24px;">
+                            <div class="form-group">
+                                <label for="company">Company</label>
+                                <input type="text" id="company" class="form-control" placeholder="e.g. Google" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="role">Job Role</label>
+                                <input type="text" id="role" class="form-control" placeholder="e.g. ML Intern" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="hr_email">HR Recruiter Email</label>
+                                <input type="email" id="hr_email" class="form-control" placeholder="e.g. jobs@google.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="jd">Job Description (JD)</label>
+                                <textarea id="jd" class="form-control" placeholder="Paste the job requirements, key skills requested..." required></textarea>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button type="submit" class="btn btn-primary" style="flex: 1;">Add Job to Queue</button>
+                                <button type="button" id="btnStartCampaign" class="btn btn-primary" onclick="handleStartStopCampaign()" style="flex: 1; background: linear-gradient(135deg, var(--secondary) 0%, #db2777 100%); border: none; box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);">
+                                    <i class="ti ti-play" aria-hidden="true" style="margin-right: 4px; vertical-align: -1px;"></i>Start
+                                </button>
+                            </div>
+                        </form>
+
+                        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-border-tertiary);">
+                            <h5 style="color: #c084fc; font-size: 0.8rem; margin-bottom: 12px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
+                                <i class="ti ti-brand-google-drive" style="font-size: 16px;"></i> Import Jobs from Google Sheet
+                            </h5>
+                            <div class="form-group">
+                                <label for="importSpreadsheetId">Google Spreadsheet ID</label>
+                                <div style="display: flex; gap: 8px;">
+                                    <input type="text" id="importSpreadsheetId" class="form-control" placeholder="Paste Sheet ID (e.g. 1km_3AGeGMJQ...)" style="flex: 1;">
+                                    <button type="button" class="btn btn-secondary" onclick="importFromSheet()" style="padding: 10px 16px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                                        <i class="ti ti-download" aria-hidden="true"></i>Import
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 class="section-title" style="margin-bottom: 12px; border-top: 1px solid var(--color-border-tertiary); padding-top: 16px;">Current Queue</h4>
+                        <div id="queueList" class="queue-list">
+                            <p style="color: var(--color-text-secondary); text-align: center; padding: 20px 0; font-size: 0.85rem;">Loading queue...</p>
+                        </div>
+                    </div>
+
+                    <!-- Settings Tab: Update system and user settings -->
+                    <div id="settingsTab" class="tab-content">
+                        <form id="settingsForm" onsubmit="saveSettings(event)">
+                            <h5 style="color: #c084fc; font-size: 0.8rem; margin-bottom: 12px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Google Cloud Assets</h5>
+                            <div class="form-group">
+                                <label for="settingBaseResume">Base Resume Doc ID</label>
+                                <input type="text" id="settingBaseResume" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingFolder">Drive Custom Resume Folder ID</label>
+                                <input type="text" id="settingFolder" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingSheet">Tracker Google Sheet ID</label>
+                                <input type="text" id="settingSheet" class="form-control" required>
+                            </div>
+
+                            <h5 style="color: #c084fc; font-size: 0.8rem; margin-top: 20px; margin-bottom: 12px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">AI & Limits</h5>
+                            <div class="form-group">
+                                <label for="settingApiKey">Gemini API Key</label>
+                                <input type="password" id="settingApiKey" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingModel">Model Selection</label>
+                                <select id="settingModel" class="form-control">
+                                    <option value="gemini-3.5-flash">Gemini 3.5 Flash (Recommended)</option>
+                                    <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                                    <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                                    <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                                    <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingLimit">Daily Send Limit</label>
+                                <input type="number" id="settingLimit" class="form-control" min="1" max="500" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingDelay">Delay Between Emails (Seconds)</label>
+                                <input type="number" id="settingDelay" class="form-control" min="5" max="300" required>
+                            </div>
+
+                            <h5 style="color: #c084fc; font-size: 0.8rem; margin-top: 20px; margin-bottom: 12px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Branding & Profile</h5>
+                            <div class="form-group">
+                                <label for="settingName">Your Full Name</label>
+                                <input type="text" id="settingName" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingPhone">Your Phone Number</label>
+                                <input type="text" id="settingPhone" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingLinkedin">Your LinkedIn URL</label>
+                                <input type="text" id="settingLinkedin" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingCollege">Your College Name</label>
+                                <input type="text" id="settingCollege" class="form-control" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;">Save Configurations</button>
+                        </form>
+
+                        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-border-tertiary);">
+                            <h5 style="color: var(--danger); font-size: 0.8rem; margin-bottom: 12px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
+                                <i class="ti ti-tool" style="font-size: 16px;"></i> Spreadsheet Troubleshooting
+                            </h5>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <button type="button" class="btn btn-secondary" onclick="moveUnsentJobs()" style="width: 100%; border-color: rgba(245, 158, 11, 0.4); color: var(--warning); display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                                    <i class="ti ti-arrows-left-right" aria-hidden="true"></i> Move Unsent Logs back to Queue CSV
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetTrackingSheet()" style="width: 100%; border-color: rgba(239, 68, 68, 0.4); color: var(--danger); display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                                    <i class="ti ti-refresh" aria-hidden="true"></i> Reset Tracking Sheet (Clear incorrect data)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Standalone card for applications categorized by company type -->
+                <div class="glass-card">
+                    <h3 class="section-title" style="margin-bottom: 16px;">Applications by Company Type</h3>
+                    <div id="bars" style="margin-bottom: 4px;">
+                        <p style="color: var(--color-text-secondary); text-align: center; padding: 10px 0; font-size: 0.85rem;">Calculating distribution...</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Recruiter Reply Modal View -->
+    <div id="replyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="replyModalTitle" class="modal-title">Reply details</h4>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="replyModalBody" class="modal-body">
+                Reply content goes here...
+            </div>
+        </div>
+    </div>
+
+    <!-- Minecraft Styled Terminal Widget -->
+    <div id="mcTerminal" class="mc-terminal-container minimized" style="display: none;">
+        <div class="mc-terminal-header" onclick="toggleMcTerminal()">
+            <span class="mc-terminal-title">TERMINAL</span>
+            <div class="mc-terminal-actions" onclick="event.stopPropagation();">
+                <button class="mc-btn" onclick="toggleMcTerminal()">_</button>
+                <button class="mc-btn" onclick="toggleMcTerminalExpand()">[]</button>
+                <button class="mc-btn" onclick="closeMcTerminal()" style="background: #ff5555; border-color: #555555; color: white;">X</button>
+            </div>
+        </div>
+        <div class="mc-terminal-body">
+            <div id="mcConsoleOutput" class="mc-console-output">[SYSTEM] Minecraft Console ready. Waiting for tasks...</div>
+            <div class="mc-terminal-toolbar">
+                <span id="mcAgentStatus" style="color: #ffaa00; font-size: 13px; text-shadow: 2px 2px #000000; font-family: 'VT323', monospace;">Status: Idle</span>
+                <div style="display: flex; gap: 6px;">
+                    <button class="mc-btn" onclick="triggerScan()">SCAN REPLIES</button>
+                    <button class="mc-btn" onclick="clearMcLogs()">CLEAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Area -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        // Global client side state
+        let allApplications = [];
+        let queueData = [];
+        let filterState = 'all';
+        let searchQuery = '';
+        let systemSettings = { DAILY_LIMIT: 100 };
+
+        // Minecraft Terminal Helper functions
+        function handleStartStopCampaign() {
+            const startBtn = document.getElementById('btnStartCampaign');
+            const isStop = startBtn && startBtn.classList.contains('stop-state');
+            
+            if (isStop) {
+                // Change UI immediately to indicate stopping/disabled state
+                if (startBtn) {
+                    startBtn.innerHTML = `<i class="ti ti-loader animate-spin" aria-hidden="true" style="margin-right: 4px; vertical-align: -1px;"></i>Stopping...`;
+                    startBtn.style.background = 'linear-gradient(135deg, #4b5563 0%, #374151 100%)';
+                    startBtn.style.boxShadow = 'none';
+                    startBtn.classList.remove('stop-state');
+                    startBtn.disabled = true;
+                }
+                
+                fetch('/api/stop', { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            showToast("Stopping agent campaign...");
+                        } else {
+                            showToast("Failed to stop campaign.", "error");
+                            loadAuthStatus();
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Error stopping campaign:", err);
+                        loadAuthStatus();
+                    });
+            } else {
+                // Change UI immediately to Stop state
+                if (startBtn) {
+                    startBtn.innerHTML = `<i class="ti ti-player-stop" aria-hidden="true" style="margin-right: 4px; vertical-align: -1px;"></i>Stop`;
+                    startBtn.style.background = 'linear-gradient(135deg, var(--danger) 0%, #dc2626 100%)';
+                    startBtn.style.boxShadow = '0 4px 12px rgba(239, 68, 68, 0.25)';
+                    startBtn.classList.add('stop-state');
+                }
+                openTerminalAndStart();
+            }
+        }
+
+        function openTerminalAndStart() {
+            const term = document.getElementById('mcTerminal');
+            if (term) {
+                term.style.display = 'flex';
+                term.classList.remove('minimized');
+            }
+            triggerCampaign();
+        }
+
+        function toggleMcTerminal() {
+            const term = document.getElementById('mcTerminal');
+            if (term) term.classList.toggle('minimized');
+        }
+
+        function toggleMcTerminalExpand() {
+            const term = document.getElementById('mcTerminal');
+            if (term) term.classList.toggle('maximized');
+        }
+
+        function closeMcTerminal() {
+            const term = document.getElementById('mcTerminal');
+            if (term) term.style.display = 'none';
+        }
+
+        function toggleTerminalVisibility() {
+            const term = document.getElementById('mcTerminal');
+            if (term) {
+                if (term.style.display === 'none') {
+                    term.style.display = 'flex';
+                    term.classList.remove('minimized');
+                } else {
+                    term.style.display = 'none';
+                }
+            }
+        }
+
+        function clearMcLogs() {
+            fetch('/api/logs/clear', { method: 'POST' })
+                .then(() => {
+                    document.getElementById('mcConsoleOutput').innerHTML = "[SYSTEM] Logs cleared.";
+                    showToast("Console logs cleared.");
+                });
+        }
+
+        // IDE Interoperability Fallback: prevents crashes when run outside IDE Webview environments
+        if (typeof window.sendPrompt === 'undefined') {
+            window.sendPrompt = function(promptText) {
+                console.log("sendPrompt called: ", promptText);
+                showToast(`Asking AI: "${promptText}" (Check chat window)`, "warning");
+            }
+        }
+
+        // Tab Switcher logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Notification Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            let color = 'var(--success)';
+            if (type === 'error') color = 'var(--danger)';
+            if (type === 'warning') color = 'var(--warning)';
+            
+            toast.innerHTML = `
+                <span class="pulse-dot" style="color: ${color}; background: ${color}"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Fetch Dashboard Data
+        function loadDashboard() {
+            loadAuthStatus();
+            loadApplications();
+            loadQueue();
+            loadSettings();
+            pollLogs();
+        }
+
+        let previousStatus = "idle";
+
+        // Fetch System status & Auth pickle
+        function loadAuthStatus() {
+            fetch('/api/status')
+                .then(res => res.json())
+                .then(data => {
+                    const badge = document.getElementById('authStatus');
+                    const text = document.getElementById('authText');
+                    const statusText = document.getElementById('mcAgentStatus');
+                    const startBtn = document.getElementById('btnStartCampaign');
+                    
+                    if (data.auth === "Connected") {
+                        badge.className = "auth-badge";
+                        text.innerText = "Google APIs Connected";
+                    } else {
+                        badge.className = "auth-badge disconnected";
+                        text.innerText = "Google Account Needed";
+                    }
+
+                    if (data.status === "busy") {
+                        if (statusText) statusText.innerHTML = `Status: Processing (${data.action})`;
+                        
+                        // Change button state dynamically
+                        if (startBtn) {
+                            if (data.stopping) {
+                                startBtn.innerHTML = `<i class="ti ti-loader animate-spin" aria-hidden="true" style="margin-right: 4px; vertical-align: -1px;"></i>Stopping...`;
+                                startBtn.style.background = 'linear-gradient(135deg, #4b5563 0%, #374151 100%)';
+                                startBtn.style.boxShadow = 'none';
+                                startBtn.classList.remove('stop-state');
+                                startBtn.disabled = true;
+                            } else {
+                                startBtn.innerHTML = `<i class="ti ti-player-stop" aria-hidden="true" style="margin-right: 4px; vertical-align: -1px;"></i>Stop`;
+                                startBtn.style.background = 'linear-gradient(135deg, var(--danger) 0%, #dc2626 100%)';
+                                startBtn.style.boxShadow = '0 4px 12px rgba(239, 68, 68, 0.25)';
+                                startBtn.classList.add('stop-state');
+                                startBtn.disabled = false;
+                            }
+                        }
+                        
+                        // Dynamically pull queue updates and historical table rows in real-time while campaign runs
+                        loadQueue();
+                        loadApplications();
+                        previousStatus = "busy";
+                    } else {
+                        if (statusText) statusText.innerHTML = `Status: Idle`;
+                        
+                        // Restore button to start state dynamically
+                        if (startBtn) {
+                            startBtn.innerHTML = `<i class="ti ti-play" aria-hidden="true" style="margin-right: 4px; vertical-align: -1px;"></i>Start`;
+                            startBtn.style.background = 'linear-gradient(135deg, var(--secondary) 0%, #db2777 100%)';
+                            startBtn.style.boxShadow = '0 4px 12px rgba(236, 72, 153, 0.25)';
+                            startBtn.classList.remove('stop-state');
+                            startBtn.disabled = false;
+                        }
+                        
+                        // Final refresh when transitioning from busy back to idle status
+                        if (previousStatus === "busy") {
+                            loadQueue();
+                            loadApplications();
+                            previousStatus = "idle";
+                        }
+                    }
+                })
+                .catch(err => console.error("Error loading status:", err));
+        }
+
+        // Load CSV job list
+        function loadQueue() {
+            fetch('/api/queue')
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) {
+                        document.getElementById('queueList').innerHTML = `<p style="color: var(--danger); font-size: 0.85rem;">Error loading queue: ${data.error}</p>`;
+                        return;
+                    }
+                    queueData = data.queue;
+                    renderQueue();
+                })
+                .catch(err => console.error("Error loading queue:", err));
+        }
+
+        // Render queue filtering out already applied jobs (cross-referenced with allApplications)
+        function renderQueue() {
+            const list = document.getElementById('queueList');
+            if (!list) return;
+            
+            if (queueData.length === 0) {
+                list.innerHTML = `<p style="color: var(--color-text-secondary); text-align: center; padding: 20px 0; font-size: 0.85rem;">Queue is empty.</p>`;
+                return;
+            }
+
+            // Create a set of "Company|Role" combinations that have already been applied to
+            const appliedKeys = new Set(
+                allApplications.map(app => `${String(app['Company'] || '').trim().toLowerCase()}|${String(app['Role'] || '').trim().toLowerCase()}`)
+            );
+
+            // Filter out queue items that exist in our applied set
+            const filteredQueue = queueData.filter(job => {
+                const key = `${String(job.company || '').trim().toLowerCase()}|${String(job.role || '').trim().toLowerCase()}`;
+                return !appliedKeys.has(key);
+            });
+
+            if (filteredQueue.length === 0) {
+                list.innerHTML = `<p style="color: var(--color-text-secondary); text-align: center; padding: 20px 0; font-size: 0.85rem;">Queue is empty (all jobs applied).</p>`;
+                return;
+            }
+
+            list.innerHTML = filteredQueue.map(job => `
+                <div class="queue-item">
+                    <button class="queue-remove-btn" data-company="${escapeHtml(job.company)}" data-role="${escapeHtml(job.role)}" title="Remove job from queue">&times;</button>
+                    <div class="queue-info">
+                        <h4>${escapeHtml(job.company)}</h4>
+                        <p>${escapeHtml(job.role)} — ${escapeHtml(job.hr_email)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add Job to CSV
+        function addJob(event) {
+            event.preventDefault();
+            const jobData = {
+                company: document.getElementById('company').value,
+                role: document.getElementById('role').value,
+                hr_email: document.getElementById('hr_email').value,
+                jd: document.getElementById('jd').value
+            };
+
+            fetch('/api/queue', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(jobData)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast("Job added to the application queue!");
+                    document.getElementById('jobForm').reset();
+                    loadQueue();
+                } else {
+                    showToast(data.error, "error");
+                }
+            })
+            .catch(err => {
+                console.error("Error adding job:", err);
+                showToast("Network error occurred.", "error");
+            });
+        }
+
+        // Load historical application logs from sheets backend
+        function loadApplications() {
+            const tableBody = document.getElementById('historyTableBody');
+            fetch('/api/applications')
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) {
+                        tableBody.innerHTML = `
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--danger); padding: 40px 0;">
+                                    Failed to retrieve application history: ${data.error}
+                                </td>
+                            </tr>`;
+                        return;
+                    }
+                    
+                    allApplications = data.applications;
+                    renderApplications();
+                })
+                .catch(err => {
+                    console.error("Error loading apps:", err);
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--danger); padding: 40px 0;">
+                                Network error. Failed to retrieve application history.
+                            </td>
+                        </tr>`;
+                });
+        }
+
+        // Client side logic for filters and inputs
+        function setFilter(f, btn) {
+            filterState = f;
+            document.querySelectorAll(".filter-row button").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderApplications();
+        }
+
+        function setSearch(v) {
+            searchQuery = v.toLowerCase().trim();
+            renderApplications();
+        }
+
+        // Render dashboard grid stats, progress bars, charts, and application list
+        function renderApplications() {
+            renderQueue();
+            const tableBody = document.getElementById('historyTableBody');
+            
+            // Calculate Stats
+            const totalSent = allApplications.length;
+            const totalReplies = allApplications.filter(a => a['Reply Received'] === 'Yes').length;
+            const totalPending = allApplications.filter(a => a['Status'] === 'Pending').length;
+            const rate = totalSent > 0 ? Math.round((totalReplies / totalSent) * 100) : 0;
+            
+            // Update stats grid numbers
+            document.getElementById('total-sent').innerText = totalSent;
+            document.getElementById('total-replies').innerText = totalReplies;
+            document.getElementById('total-pending').innerText = totalPending;
+            document.getElementById('reply-rate').innerText = `${rate}%`;
+            
+            // Update Daily Progress Bar (matching local date strings)
+            const todayStr = getTodayStr();
+            const sentToday = allApplications.filter(a => a['Sent At'] && a['Sent At'].startsWith(todayStr)).length;
+            const limit = systemSettings.DAILY_LIMIT || 100;
+            const dailyPercent = Math.min(Math.round((sentToday / limit) * 100), 100);
+            
+            document.getElementById('daily-prog-label').innerText = `${sentToday} / ${limit} sent today`;
+            document.getElementById('daily-bar').style.width = `${dailyPercent}%`;
+            
+            // Calculate Company Type Distribution
+            const types = { MNC: 0, Startup: 0, PSU: 0 };
+            allApplications.forEach(app => {
+                const comp = String(app['Company'] || "");
+                // Known MNC companies
+                if (["Google", "Microsoft", "Nvidia", "Amazon", "Adobe", "Qualcomm", "Samsung", "Tata", "TCS", "Infosys", "Bosch"].some(c => comp.toLowerCase().includes(c.toLowerCase()))) {
+                    types.MNC++;
+                } 
+                // Known Startups
+                else if (["Ola", "Zomato", "Razorpay", "Zepto", "Swiggy", "Paytm", "Flipkart"].some(c => comp.toLowerCase().includes(c.toLowerCase()))) {
+                    types.Startup++;
+                } 
+                // Public sector / research units / other
+                else {
+                    types.PSU++;
+                }
+            });
+            
+            const maxVal = Math.max(...Object.values(types)) || 1;
+            const colors = {
+                MNC: 'linear-gradient(90deg, var(--primary) 0%, #a78bfa 100%)',
+                Startup: 'linear-gradient(90deg, var(--secondary) 0%, #f472b6 100%)',
+                PSU: 'linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%)'
+            };
+            
+            document.getElementById('bars').innerHTML = Object.entries(types).map(([k, v]) => `
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>${k}</span>
+                        <span style="font-weight: 600;">${v} applications</span>
+                    </div>
+                    <div class="bar-bg">
+                        <div class="bar-fill" style="width: ${Math.round(v / maxVal * 100)}%; background: ${colors[k]}"></div>
+                    </div>
+                </div>
+            `).join("");
+            
+            // Filter and search application array
+            const filtered = allApplications.filter(app => {
+                const status = String(app['Status'] || 'Sent');
+                const matchFilter = filterState === 'all' || status.toLowerCase() === filterState.toLowerCase();
+                
+                const comp = String(app['Company'] || '').toLowerCase();
+                const role = String(app['Role'] || '').toLowerCase();
+                const matchSearch = !searchQuery || comp.includes(searchQuery) || role.includes(searchQuery);
+                
+                return matchFilter && matchSearch;
+            });
+            
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--color-text-secondary); padding: 40px 0;">
+                            ${allApplications.length === 0 ? "No applications found." : "No applications matching active filters."}
+                        </td>
+                    </tr>`;
+                return;
+            }
+            
+            tableBody.innerHTML = filtered.map(app => {
+                const status = app['Status'] || 'Sent';
+                const isReplied = app['Reply Received'] === 'Yes';
+                const replySnippet = app['Reply Snippet'] || '';
+                
+                let badgeClass = 'sent';
+                if (status.toLowerCase() === 'replied') badgeClass = 'replied';
+                else if (status.toLowerCase() === 'pending') badgeClass = 'pending';
+                
+                const badge = `<span class="badge ${badgeClass}">${status}</span>`;
+                
+                const replyText = isReplied ? 
+                    `<span class="view-reply-link" data-company="${escapeHtml(app['Company'])}" data-snippet="${escapeHtml(replySnippet)}" style="font-size:11px; color: var(--color-text-secondary); cursor: pointer; text-decoration: underline;" title="Click to view full reply">${escapeHtml(replySnippet.substring(0,60))}${replySnippet.length > 60 ? '…' : ''}</span>` : 
+                    `<span style="color:var(--color-text-tertiary); font-size:12px">—</span>`;
+                
+                const email = app['HR Email'] || app['HR / Careers Email'] || app['hr_email'] || '';
+                
+                return `
+                    <tr>
+                        <td style="font-weight: 500; color: var(--color-text-primary);">${escapeHtml(app['Company'])}</td>
+                        <td style="color: var(--color-text-secondary);">${escapeHtml(app['Role'])}</td>
+                        <td style="color: var(--color-text-tertiary); font-size: 12px;">${escapeHtml(app['Sent At'])}</td>
+                        <td>${badge}</td>
+                        <td>${replyText}</td>
+                        <td>
+                            <button class="btn btn-secondary requeue-btn" data-company="${escapeHtml(app['Company'])}" data-role="${escapeHtml(app['Role'])}" data-email="${escapeHtml(email)}" style="padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;" title="Add this job back to application queue">
+                                <i class="ti ti-plus" style="font-size: 10px;"></i>Queue
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // Get local date string matching local clock (YYYY-MM-DD)
+        function getTodayStr() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // View recruiter reply modal details
+        function viewReply(company, text) {
+            document.getElementById('replyModalTitle').innerText = `Recruiter response from ${company}`;
+            document.getElementById('replyModalBody').innerText = text && text.trim() ? text : "No snippet available.";
+            document.getElementById('replyModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('replyModal').style.display = 'none';
+        }
+
+        // Trigger Main orchestrator
+        function triggerCampaign() {
+            fetch('/api/run', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast("Campaign worker started!");
+                        loadAuthStatus();
+                    } else {
+                        showToast(data.error, "error");
+                    }
+                })
+                .catch(err => showToast("Failed to run campaign.", "error"));
+        }
+
+        // Trigger scanning replies
+        function triggerScan() {
+            fetch('/api/scan', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast("Inbox reply scanner started!");
+                        loadAuthStatus();
+                    } else {
+                        showToast(data.error, "error");
+                    }
+                })
+                .catch(err => showToast("Failed to run scanner.", "error"));
+        }
+
+        // Logs Polling view
+        let logInterval = null;
+        function pollLogs() {
+            const consoleOutput = document.getElementById('mcConsoleOutput');
+            
+            if (logInterval) clearInterval(logInterval);
+            
+            logInterval = setInterval(() => {
+                fetch('/api/logs')
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.logs.length > 0) {
+                            if (consoleOutput) {
+                                consoleOutput.innerHTML = data.logs.map(l => escapeHtml(l)).join('\n');
+                                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+                            }
+                        }
+                    });
+                loadAuthStatus(); // also poll auth and status
+            }, 2500);
+        }
+
+        // Fetch System Settings
+        function loadSettings() {
+            fetch('/api/settings')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const s = data.settings;
+                        systemSettings = s; // Cache settings in-memory
+                        document.getElementById('settingBaseResume').value = s.BASE_RESUME_DOC_ID;
+                        document.getElementById('settingFolder').value = s.CUSTOMIZED_FOLDER_ID;
+                        document.getElementById('settingSheet').value = s.TRACKING_SHEET_ID;
+                        document.getElementById('settingApiKey').value = s.GEMINI_API_KEY;
+                        document.getElementById('settingModel').value = s.GEMINI_MODEL;
+                        document.getElementById('settingLimit').value = s.DAILY_LIMIT;
+                        document.getElementById('settingDelay').value = s.DELAY_BETWEEN_EMAILS;
+                        
+                        document.getElementById('settingName').value = s.YOUR_NAME;
+                        document.getElementById('settingPhone').value = s.YOUR_PHONE;
+                        document.getElementById('settingLinkedin').value = s.YOUR_LINKEDIN;
+                        document.getElementById('settingCollege').value = s.YOUR_COLLEGE;
+                        
+                        // Force update progress bar quota
+                        renderApplications();
+                    }
+                })
+                .catch(err => console.error("Error fetching settings:", err));
+        }
+
+        // Save System Settings
+        function saveSettings(event) {
+            event.preventDefault();
+            const data = {
+                BASE_RESUME_DOC_ID: document.getElementById('settingBaseResume').value,
+                CUSTOMIZED_FOLDER_ID: document.getElementById('settingFolder').value,
+                TRACKING_SHEET_ID: document.getElementById('settingSheet').value,
+                GEMINI_API_KEY: document.getElementById('settingApiKey').value,
+                GEMINI_MODEL: document.getElementById('settingModel').value,
+                DAILY_LIMIT: parseInt(document.getElementById('settingLimit').value),
+                DELAY_BETWEEN_EMAILS: parseInt(document.getElementById('settingDelay').value),
+                YOUR_NAME: document.getElementById('settingName').value,
+                YOUR_PHONE: document.getElementById('settingPhone').value,
+                YOUR_LINKEDIN: document.getElementById('settingLinkedin').value,
+                YOUR_COLLEGE: document.getElementById('settingCollege').value
+            };
+
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(resData => {
+                if (resData.success) {
+                    showToast("Configuration saved successfully!");
+                    systemSettings = data; // Update local cache
+                    loadSettings();
+                    loadAuthStatus();
+                } else {
+                    showToast(resData.error, "error");
+                }
+            })
+            .catch(err => showToast("Failed to save configuration.", "error"));
+        }
+
+        // Utility to escape HTML and prevent injection issues
+        function escapeHtml(text) {
+            if (!text) return "";
+            return text
+                .toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function requeueJob(company, role, hrEmail) {
+            const data = {
+                company: company,
+                role: role,
+                hr_email: hrEmail || 'careers@example.com',
+                jd: 'Re-queued application from logs history.'
+            };
+            
+            showToast(`Re-queuing ${company}...`);
+            
+            fetch('/api/queue', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(resData => {
+                if (resData.success) {
+                    showToast(`Added ${company} - ${role} back to the queue!`);
+                    loadQueue();
+                } else {
+                    showToast(resData.error, "error");
+                }
+            })
+            .catch(err => showToast("Failed to re-queue job.", "error"));
+        }
+
+        function removeJobFromQueue(company, role) {
+            if (!confirm(`Are you sure you want to remove ${company} - ${role} from the queue?`)) {
+                return;
+            }
+            
+            showToast(`Removing ${company}...`);
+            
+            fetch('/api/queue/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ company: company, role: role })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message);
+                    loadQueue();
+                } else {
+                    showToast(data.error, "error");
+                }
+            })
+            .catch(err => showToast("Failed to remove job from queue.", "error"));
+        }
+
+        function importFromSheet() {
+            const spreadsheetId = document.getElementById('importSpreadsheetId').value.trim();
+            if (!spreadsheetId) {
+                showToast("Please enter a valid Spreadsheet ID.", "warning");
+                return;
+            }
+            
+            showToast("Importing jobs from Google Sheet...");
+            
+            fetch('/api/queue/import_sheet', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ spreadsheet_id: spreadsheetId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message);
+                    document.getElementById('importSpreadsheetId').value = '';
+                    loadQueue();
+                } else {
+                    showToast(data.error, "error");
+                }
+            })
+            .catch(err => showToast("Failed to import jobs.", "error"));
+        }
+
+        function moveUnsentJobs() {
+            if (!confirm("This will find all unsent/manually-pasted entries in your tracking sheet, move them to your local jobs queue, and clean up your tracking sheet. Proceed?")) {
+                return;
+            }
+            
+            showToast("Migrating unsent jobs from tracking sheet...");
+            
+            fetch('/api/queue/move_unsent', {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message);
+                    loadQueue();
+                    loadApplications();
+                } else {
+                    showToast(data.error, "error");
+                }
+            })
+            .catch(err => showToast("Failed to move unsent jobs.", "error"));
+        }
+
+        function resetTrackingSheet() {
+            if (!confirm("WARNING: This will clear ALL tracking records in your Google Sheet and reset it with default headers. This cannot be undone. Proceed?")) {
+                return;
+            }
+            
+            showToast("Resetting tracking sheet...");
+            
+            fetch('/api/tracker/reset', {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message);
+                    loadApplications();
+                } else {
+                    showToast(data.error, "error");
+                }
+            })
+            .catch(err => showToast("Failed to reset tracking sheet.", "error"));
+        }
+
+        // Initial dashboard boot up
+        window.onload = function() {
+            loadDashboard();
+            
+            // Set up event delegation for queue list (delete buttons)
+            const queueList = document.getElementById('queueList');
+            if (queueList) {
+                queueList.addEventListener('click', function(e) {
+                    const btn = e.target.closest('.queue-remove-btn');
+                    if (btn) {
+                        const company = btn.getAttribute('data-company');
+                        const role = btn.getAttribute('data-role');
+                        removeJobFromQueue(company, role);
+                    }
+                });
+            }
+            
+            // Set up event delegation for applications history table
+            const historyTableBody = document.getElementById('historyTableBody');
+            if (historyTableBody) {
+                historyTableBody.addEventListener('click', function(e) {
+                    // Check if it's the requeue button
+                    const requeueBtn = e.target.closest('.requeue-btn');
+                    if (requeueBtn) {
+                        const company = requeueBtn.getAttribute('data-company');
+                        const role = requeueBtn.getAttribute('data-role');
+                        const email = requeueBtn.getAttribute('data-email');
+                        requeueJob(company, role, email);
+                        return;
+                    }
+                    
+                    // Check if it's the view reply link
+                    const replyLink = e.target.closest('.view-reply-link');
+                    if (replyLink) {
+                        const company = replyLink.getAttribute('data-company');
+                        const snippet = replyLink.getAttribute('data-snippet');
+                        viewReply(company, snippet);
+                        return;
+                    }
+                });
+            }
+        };
+        
+        // Close modal when user clicks outside content
+        window.onclick = function(event) {
+            const modal = document.getElementById('replyModal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
